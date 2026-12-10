@@ -254,6 +254,19 @@ def _contacto():
     return [str(x).strip() for x in ([c] if isinstance(c, str) else c) if str(x).strip()]
 
 
+def _artista_activo():
+    """Active artist: ajustes.json {artistas:[{nombre,letrista}], activo:<index>}; without a list: artista + letrista (or titular)."""
+    try:
+        aj = json.loads((DATOS / "ajustes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        aj = {}
+    L = [a for a in (aj.get("artistas") or []) if isinstance(a, dict) and str(a.get("nombre") or "").strip()]
+    if L:
+        a = L[min(max(int(aj.get("activo") or 0), 0), len(L) - 1)]
+        return {"nombre": str(a["nombre"]).strip(), "letrista": str(a.get("letrista") or "").strip()}
+    return {"nombre": str(aj.get("artista") or CFG.get("artista") or "").strip(), "letrista": str(aj.get("letrista") or aj.get("titular") or "").strip()}
+
+
 def run_mixtape(jid, data):
     """Converts each song to MP3 (with lyrics in the tag) and builds the ZIP (HTML + Canciones/ + Letras/) or a single HTML."""
     import base64
@@ -949,7 +962,13 @@ class H(SimpleHTTPRequestHandler):
         if left:
             target.unlink(missing_ok=True)
             return self.send_json({"ok": False, "error": "subida incompleta"}, 400)
-        return self.send_json({"ok": True, "tipo": tipo, "id": song["id"], "destino": C.posix(target.relative_to(ROOT))})
+        etiquetado = False
+        if ext in (".wav", ".mp3", ".flac", ".m4a", ".aif", ".aiff"):  # audio: out with every tag, in with ours
+            art = _artista_activo()
+            if art["nombre"]:
+                import limpiar_tags
+                etiquetado = limpiar_tags.etiquetar(target, {"title": song.get("title") or target.stem, "artist": art["nombre"], "lyricist": art["letrista"]}, find_ffmpeg())
+        return self.send_json({"ok": True, "tipo": tipo, "id": song["id"], "destino": C.posix(target.relative_to(ROOT)), "etiquetado": etiquetado})
 
     def do_POST(self):
         if not self.allowed():

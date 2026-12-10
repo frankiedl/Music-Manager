@@ -42,7 +42,7 @@ svg{display:block;width:100%;height:auto}
 .hd b{font:400 26px/1.05 'Ink Free','Segoe Print','Segoe Script','Bradley Hand',cursive;color:#1d2c78;transform:rotate(-1.2deg);transform-origin:left bottom;overflow-wrap:anywhere}
 .hd span{font:400 19px 'Ink Free','Segoe Print','Segoe Script','Bradley Hand',cursive;color:#1d2c78;transform:rotate(1deg)}
 .sub{font:10pt/24px "Courier New",Courier,monospace;color:#555;margin:0;min-height:24px}
-.base p{margin:0;font:11pt/24px "Courier New",Courier,monospace;color:#2b2b31;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:48px}.base p.v{color:#8a8a8e}
+.base p{margin:0;font:bold 15pt/24px "Courier New",Courier,monospace;color:#000;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;min-height:48px}.base p.v{color:#8a8a8e}
 .ft{display:flex;justify-content:flex-end;align-items:center;margin-top:18px}.sig{font:400 22px/1 'Ink Free','Segoe Print','Segoe Script','Bradley Hand',cursive;color:#1d1d78;transform:rotate(-2deg)}.dot{display:none}
 .vol{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0 0;color:var(--muted)}
 .vol svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -180,7 +180,7 @@ footer a{color:var(--acc)}footer{text-align:center;color:var(--muted);margin-top
 </div>
 <div class="contact" id="ct" hidden></div></div>
 <div class="c2"><section class="base" id="nb" hidden><div class="frame"><div class="card">
-<div class="hd"><b id="bt"></b><span id="by"></span></div><div class="sub" id="bs"></div><p id="np"></p>
+<div class="hd"><b id="bt"></b><span id="by"></span></div><p id="np"></p>
 <div class="ft"><span class="sig" id="sg"></span><i class="dot"></i></div></div></div></section>
 <h2 class="ct" id="h-tr"></h2><div class="tl"><ol id="list"></ol><button type="button" id="dl" class="dlb" disabled></button></div></div>
 <div class="c3"><section class="nota" id="lb"><h2 id="h-ly"></h2><pre id="lyr"></pre></section></div>
@@ -355,7 +355,7 @@ function src(i){
  var b=atob($('a'+i).textContent.trim()),u=new Uint8Array(b.length);for(var k=0;k<b.length;k++)u[k]=b.charCodeAt(k);
  urlBlob=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));return urlBlob}
 function nota(i){var t=T[i],b=$('nb');if(!t.story){b.hidden=true;return}b.hidden=false;$('bt').textContent=t.title;$('by').textContent=t.year||'';
- $('bs').textContent=D.name+', '+(i+1)+'/'+T.length;$('np').textContent=t.story;$('sg').textContent=D.artist||''}
+ $('np').textContent=t.story;$('sg').textContent=D.artist||''}
 function load(i,play){
  if(i<0||i>=T.length)return;cur=i;$('err').textContent='';
  au.src=src(i);

@@ -112,6 +112,14 @@ def _json_seguro(obj):
     return s
 
 
+def _ascii(t):
+    """File-name safe text: no accents or special characters (titles keep theirs, files and links do not)."""
+    import unicodedata
+    x = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode("ascii")
+    x = re.sub(r"[^A-Za-z0-9 _.\-]+", "", x)
+    return re.sub(r"\s+", " ", x).strip(" .") or "track"
+
+
 def html_reproductor(lang, nombre, artist, tracks, portada, audios=None, contacto=None):
     """tracks: [{n,title,file,lyrics,notice}]; portada (cover): relative path or data URI ('' if none);
     audios: list of base64 strings (all-in-one mode) or None."""
@@ -198,7 +206,7 @@ def construir(job, *, ff, lang, tr, songs, items, base, name, nombre, artist, ow
                 if con_safe:
                     notice += f" · {tr('Registrado en Safe Creative')}" + (f" {tr('nº')} {song['safe']}" if song.get("safe") else "")
             avisos.append((i, title, notice))
-            stem = f"{i:02d} - {safe_name(title)}"
+            stem = f"{i:02d} - {_ascii(safe_name(title))}"  # file names without accents: links and playback break otherwise
             out = folder / d_can / (stem + ".mp3")
             body = ""
             if letras and song.get("letra"):
